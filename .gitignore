@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.pkl
+uploads/
+notes/
+reports/
+.env
+*.mp3
+*.webm
+*.wav
+audit_history.pkl

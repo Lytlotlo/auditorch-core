@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditOrch — Smart Contract Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo">🛡</div>
+    <span class="brand">AuditOrch</span>
+    <span class="divider">|</span>
+    <span class="subtitle">AI-Powered Smart Contract Security</span>
+  </div>
+  <div class="topbar-right">
+    <span class="version">CM3020 · v1.0</span>
+    <span class="status-badge">● System Ready</span>
+  </div>
+</header>
+
+<!-- MAIN DASHBOARD -->
+<div class="dashboard">
+
+  <!-- LEFT: HISTORY PANEL -->
+  <aside class="panel-left">
+    <div class="panel-section">
+      <div class="panel-label">Audit History</div>
+    </div>
+    <div class="history-list" id="historyList">
+      {% if history %}
+        {% for audit in history|reverse %}
+        <div class="hist-item" onclick="loadHistoryItem('{{ audit.session_id }}')">
+          <div class="hist-contract">{{ audit.contract_name }}</div>
+          <div class="hist-time">{{ audit.timestamp }}</div>
+          <div class="hist-meta">
+            <span class="badge {{ 'badge-fp' if audit.verdict == 'FALSE POSITIVE' else 'badge-tp' }}">
+              {{ 'FP' if audit.verdict == 'FALSE POSITIVE' else 'TP' }}
+            </span>
+            <span class="hist-count">{{ audit.findings_count }} findings</span>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="history-empty">
+          No audits yet.<br>Run your first scan.
+        </div>
+      {% endif %}
+    </div>
+    <div class="panel-footer">
+      AuditOrch v1.0 · CM3020<br>
+      Slither · Whisper · Llama 3<br>
+      Multi-Agent Security Pipeline
+    </div>
+  </aside>
+
+  <!-- CENTRE: INPUT PANEL -->
+  <main class="panel-centre">
+
+    <!-- TOP ROW: Upload + Record -->
+    <div class="input-row">
+
+      <!-- Contract Upload -->
+      <div class="card" id="uploadCard">
+        <div class="card-head">📄 Target Contract</div>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="contractInput" accept=".sol" hidden>
+          <div class="upload-icon">📁</div>
+          <div class="upload-text">Drop .sol file here or <span class="upload-link" onclick="document.getElementById('contractInput').click()">browse</span></div>
+          <div class="upload-sub">Solidity smart contract</div>
+        </div>
+        <div class="file-loaded" id="fileLoaded" style="display:none">
+          <span class="file-icon">✓</span>
+          <span class="file-name" id="fileName"></span>
+          <span class="file-remove" onclick="removeContract()">×</span>
+        </div>
+      </div>
+
+      <!-- Audio Record -->
+      <div class="card" id="audioCard">
+        <div class="card-head">🎙 Auditor Voice Intent</div>
+        <div class="record-hint">Say <strong>"ignore"</strong> to dismiss a finding, or <strong>"confirm"</strong> to flag it.</div>
+        <div class="record-controls">
+          <button class="btn-record" id="recordBtn" onclick="toggleRecording()">
+            <span class="record-dot"></span> Start Recording
+          </button>
+          <div class="record-timer" id="recordTimer" style="display:none">
+            <span class="timer-dot"></span>
+            <span id="timerDisplay">00:00</span>
+          </div>
+        </div>
+        <audio id="audioPlayback" controls style="display:none;width:100%;margin-top:10px;height:32px"></audio>
+        <div class="audio-status" id="audioStatus"></div>
+      </div>
+
+    </div>
+
+    <!-- CODE VIEWER -->
+    <div class="code-panel" id="codePanel">
+      <div class="code-header">
+        <span class="code-filename" id="codeFilename">No contract loaded</span>
+        <span class="code-meta" id="codeMeta"></span>
+      </div>
+      <div class="code-body" id="codeBody">
+        <div class="code-empty">
+          <div class="code-empty-icon">📄</div>
+          <div class="code-empty-text">Upload a Solidity contract to view the code</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUN BUTTON -->
+    <button class="btn-run" id="runBtn" onclick="runAudit()">
+      <span id="runBtnText">▶  INITIALIZE VERIFICATION SEQUENCE</span>
+      <div class="spinner" id="spinner" style="display:none"></div>
+    </button>
+
+  </main>
+
+  <!-- RIGHT: RESULTS PANEL -->
+  <aside class="panel-right">
+    <div class="panel-right-inner" id="resultsPanel">
+
+      <!-- Empty state -->
+      <div class="results-empty" id="resultsEmpty">
+        <div class="results-empty-icon">🛡️</div>
+        <div class="results-empty-title">Awaiting Analysis</div>
+        <div class="results-empty-sub">Upload a contract, record your voice notes, and run the verification sequence.</div>
+      </div>
+
+      <!-- Results (hidden until run) -->
+      <div id="resultsContent" style="display:none">
+
+        <!-- Session info -->
+        <table class="session-table" id="sessionTable"></table>
+
+        <!-- Metrics -->
+        <div class="metrics-row" id="metricsRow"></div>
+
+        <!-- Verdict -->
+        <div class="verdict-box" id="verdictBox"></div>
+
+        <!-- Transcript -->
+        <div class="result-label">🎙 Agent B — Transcript</div>
+        <div class="transcript-box" id="transcriptBox"></div>
+
+        <!-- Findings -->
+        <div class="result-label" id="findingsLabel">🔍 Agent A — Findings</div>
+        <div id="findingsList"></div>
+
+        <!-- Downloads -->
+        <div class="download-row" id="downloadRow"></div>
+
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="/static/main.js"></script>
+</body>
+</html>
